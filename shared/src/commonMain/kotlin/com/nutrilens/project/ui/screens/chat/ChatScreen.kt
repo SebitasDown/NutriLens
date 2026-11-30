@@ -31,10 +31,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,10 +47,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.m3.markdownColor
+import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.markdownAnnotator
+import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.nutrilens.project.ui.theme.DarkGreen
 import com.nutrilens.project.ui.theme.Gray
 import com.nutrilens.project.ui.theme.LimeGreen
@@ -203,14 +212,57 @@ private fun MessageBubble(message: ChatMessage) {
                     .background(if (isUser) LimeGreen else Color(0xFFF0F0F0))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Text(
-                    text = message.content,
-                    color = if (isUser) DarkGreen else DarkGreen,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp
-                )
+                if (isUser) {
+                    Text(
+                        text = message.content,
+                        color = DarkGreen,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp
+                    )
+                } else {
+                    AssistantMarkdown(message.content)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun AssistantMarkdown(content: String) {
+    val body = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 22.sp)
+    val heading = body.copy(fontWeight = FontWeight.Bold)
+    val uriHandler = LocalUriHandler.current
+    val webLinks = remember(uriHandler) {
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                if (uri.startsWith("https://", ignoreCase = true)) {
+                    runCatching { uriHandler.openUri(uri) }
+                }
+            }
+        }
+    }
+
+    CompositionLocalProvider(LocalUriHandler provides webLinks) {
+        Markdown(
+            content = content,
+            modifier = Modifier,
+            colors = markdownColor(text = DarkGreen, codeBackground = DarkGreen.copy(alpha = 0.08f)),
+            typography = markdownTypography(
+                h1 = heading.copy(fontSize = 19.sp, lineHeight = 25.sp),
+                h2 = heading.copy(fontSize = 17.sp, lineHeight = 23.sp),
+                h3 = heading,
+                h4 = heading,
+                h5 = heading,
+                h6 = heading,
+                text = body,
+                paragraph = body,
+                ordered = body,
+                bullet = body,
+                list = body
+            ),
+            annotator = markdownAnnotator(config = markdownAnnotatorConfig(eolAsNewLine = true)),
+            error = { modifier -> Text(content, modifier = modifier, color = DarkGreen, style = body) }
+        )
     }
 }
 
