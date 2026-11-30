@@ -104,6 +104,16 @@ sdk.dir=/path/to/your/Android/sdk
 ```
 Or use the **Run** button in Android Studio targeting an emulator or device.
 
+### Publicar una actualización de Android
+
+La app consulta la última versión estable de [GitHub Releases](https://github.com/Sebitoshi/NutriLens/releases) al abrirse y al volver al primer plano, con un intervalo mínimo de 30 minutos por sesión de la app. Si hay una versión nueva te permite descargarla y abrir el instalador de Android.
+
+1. Incrementa `versionCode` y actualiza `versionName` en `androidApp/build.gradle.kts`.
+2. Genera un APK universal firmado con el certificado de la versión instalada y conserva el `applicationId` `com.nutrilens.project`.
+3. Publica una release estable del repositorio con el APK como archivo adjunto. Usa un nombre como `NutriLens-1.2.0.apk` que coincida con `versionName`.
+
+La primera versión que incluye el actualizador se instala manualmente. Las siguientes conservan los datos de la app si se firman con la misma clave. La app comprueba la huella SHA-256 publicada por GitHub, el paquete, la firma y el código de versión antes de abrir el instalador.
+
 ### Run on iOS
 1. Open the `/iosApp` directory in **Xcode**
 2. Select your target device or simulator

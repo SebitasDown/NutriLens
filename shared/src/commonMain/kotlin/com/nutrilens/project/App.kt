@@ -9,7 +9,7 @@ import com.nutrilens.project.navigation.NavGraph
 import com.nutrilens.project.ui.theme.NutriLensTheme
 
 @Composable
-fun App() {
+fun App(overlay: @Composable () -> Unit = {}) {
     var selectedTheme by rememberSaveable { mutableStateOf(0) }
 
     NutriLensTheme(
@@ -17,5 +17,6 @@ fun App() {
         onThemeChange = { selectedTheme = it }
     ) {
         NavGraph()
+        overlay()
     }
 }
